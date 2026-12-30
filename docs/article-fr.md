@@ -28,6 +28,11 @@ Dans le même esprit que les IA locales, un agent de développement exécuté su
 
 La bonne stratégie n'est pas « tout local » ou « tout cloud » : tests unitaires à chaque commit, intégration locale fréquente, puis intégration AWS ciblée et contrôles de sécurité réels avant la mise en production.
 
+### Un intérêt pour les POC au-delà d'AWS
+
+LocalStack propose aussi des émulateurs distincts pour Azure (preview publique gratuite au moment de la rédaction) et Snowflake (offre Base à partir de 29 USD par licence et par mois en facturation annuelle). Pour Azure, on peut envisager un POC autour de Blob Storage, de Service Bus ou de Functions ; côté Snowflake, tester des requêtes SQL et des pipelines dbt ou Airflow avant de consommer des crédits. Leur couverture varie et ce laboratoire ne les teste pas.
+
+Pour AWS, le plan Hobby est gratuit pour un usage non commercial ; Base et Ultimate coûtent respectivement 39 et 89 USD par licence et par mois en facturation annuelle, et Enterprise est sur devis. Pour dix développeurs, cela représente 4 680 ou 10 680 USD par an hors taxes. La comparaison FinOps doit donc inclure la licence, le CPU/RAM des runners, les images et le coût de maintenance, mais aussi le temps gagné et les coûts AWS évités. Ces prix ne sont pas une mesure de rentabilité.
 ## Sources primaires
 
 - [AWS Prescriptive Guidance — testing AWS infrastructure using LocalStack and Terraform](https://docs.aws.amazon.com/prescriptive-guidance/latest/patterns/test-aws-infra-localstack-terraform.html)
@@ -36,3 +41,7 @@ La bonne stratégie n'est pas « tout local » ou « tout cloud » : tests unita
 - [LocalStack — plans et licences](https://docs.localstack.cloud/aws/licensing/)
 - [LocalStack — image Enterprise](https://docs.localstack.cloud/aws/customization/other-installations/enterprise-image/)
 - [AWS — bonnes pratiques pour tester Terraform](https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/best-practices-for-testing.html)
+
+- [LocalStack — pricing](https://www.localstack.cloud/pricing)
+- [LocalStack for Azure — preview et licence](https://docs.localstack.cloud/azure/getting-started/auth-token/)
+- [LocalStack for Snowflake — présentation](https://docs.localstack.cloud/snowflake/getting-started/)
