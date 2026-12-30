@@ -1,0 +1,15 @@
+services:
+  localstack:
+    image: ${LOCALSTACK_IMAGE:?Set LOCALSTACK_IMAGE to a tested tag or digest}
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:?Set a valid LocalStack developer token}
+      S3_VALIDATE_SIGNATURES: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30

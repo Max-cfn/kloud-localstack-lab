@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+*.zip
+__pycache__/
+.venv/
+.pytest_cache/
+evidence/private/
