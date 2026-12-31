@@ -1,6 +1,6 @@
 # LocalStack vs AWS : jusqu'où peut-on tester son infrastructure localement ?
 
-*Brouillon de travail — résultats d'intégration et captures à insérer après exécution.*
+*Brouillon de travail — premiers tests manuels documentés ; intégration Terraform et comparaison AWS encore à réaliser.*
 
 Déployer une infrastructure AWS pour chaque modification Terraform est-il toujours nécessaire ? LocalStack permet d'exécuter sur un poste ou un runner de CI des API compatibles avec de nombreux services AWS. L'objectif n'est pas de remplacer AWS en production, mais de réduire le nombre de déploiements nécessaires pour valider une modification.
 
@@ -17,6 +17,18 @@ En local, les services sont accessibles par l'endpoint de LocalStack et utilisen
 S3 est un excellent candidat : upload, téléchargement et intégrité des objets peuvent être testés de bout en bout. L'intégration événementielle est plus intéressante qu'une série de simples tests CRUD car elle sollicite plusieurs services ensemble. On mesurera également la durée des déploiements, la latence observée de l'indexation, les erreurs, les retries et les écarts de configuration.
 
 Une API disponible ne garantit ni une parité comportementale complète, ni les mêmes limites, performances, règles IAM, capacités KMS ou mécanismes de haute disponibilité. Les tests AWS restent nécessaires avant mise en production.
+
+### Premiers résultats sur le poste local
+
+Sur LocalStack 2026.12.2 (Hobby), j'ai créé une file SQS depuis le Resource Browser, envoyé un message JSON fictif et retrouvé ce message dans la liste. J'ai également créé une table DynamoDB, inséré des métadonnées synthétiques et retrouvé l'enregistrement. Les deux ressources de démonstration ont ensuite été supprimées.
+
+![Message de démonstration dans la file SQS locale](screenshots/localstack-sqs-message.jpg)
+
+![Métadonnées fictives insérées manuellement dans DynamoDB](screenshots/localstack-dynamodb-item.jpg)
+
+S3 a en revanche présenté une erreur de signature au moment de lister les buckets via l'interface, bien que le service soit indiqué comme actif. La validation des signatures est activée dans le lab ; il reste à vérifier si l'erreur se reproduit avec le SDK et les identifiants fictifs. Ce cas illustre la nécessité de tester le chemin d'accès réellement utilisé par son application.
+
+Ces opérations manuelles isolées valident des fonctions de SQS et DynamoDB dans l'émulateur ; elles ne valident pas encore la chaîne événementielle ni la parité avec AWS. Le [journal des observations](evidence.md) détaille les résultats et le blocage S3.
 
 ## Local ne signifie pas automatiquement souverain
 
