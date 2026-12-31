@@ -56,12 +56,24 @@ LocalStack's Docker socket mount is privileged in practice; use a dedicated Dock
 
 ### AWS sandbox (optional)
 
-Authenticate using an approved short-lived AWS CLI profile or an authorized sandbox CloudShell session. Confirm account identity using STS; replace the placeholders below. Do not copy real data or credentials into the experiment.
+The previous AWS attempt was interrupted by storage exhaustion and left a truncated Terraform state. The resources created by that attempt were removed and their absence verified; the state must never be reused. A new deployment requires explicit approval and a clean, independent AWS working directory/state.
+
+Before starting a new attempt:
+
+- Approve the sandbox account, region, budget and cleanup window; authenticate using short-lived credentials and verify the account with STS.
+- Ensure sufficient free disk space for Terraform providers, plans, runtime files and state, or use a properly provisioned dedicated runner. A successful `init` alone does not establish that enough capacity remains for an apply.
+- Configure a fresh state location, preferably an approved durable backend with access control, encryption and locking; keep it separate from LocalStack and from the failed attempt. Never copy or restore the truncated state into it.
+- Use a new globally unique lab ID, review a saved plan, and retain an inventory of resources created for targeted cleanup if state is lost. Verify cleanup independently with AWS service APIs.
+
+The following commands are for an explicitly approved manual sandbox run only. Replace the placeholders; never put real credentials or client data in the experiment.
 
 ```sh
 terraform -chdir=infra/aws init
 terraform -chdir=infra/aws validate
-terraform -chdir=infra/aws apply -var lab_id=unique-sandbox-id -var allowed_account_id=YOUR_SANDBOX_ACCOUNT_ID
+terraform -chdir=infra/aws plan -out=lab.tfplan -var lab_id=unique-sandbox-id -var allowed_account_id=YOUR_SANDBOX_ACCOUNT_ID
+terraform -chdir=infra/aws show lab.tfplan
+# Apply only after reviewing the plan and confirming approval.
+terraform -chdir=infra/aws apply lab.tfplan
 python tests/integration.py --target aws --approved-account YOUR_SANDBOX_ACCOUNT_ID --runs 10 --output evidence/private/aws.json
 terraform -chdir=infra/aws destroy -var lab_id=unique-sandbox-id -var allowed_account_id=YOUR_SANDBOX_ACCOUNT_ID
 ```

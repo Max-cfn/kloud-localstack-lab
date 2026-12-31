@@ -10,13 +10,16 @@ Two independent Terraform states use the same module. The local root uses fixed 
 
 | Check | LocalStack | AWS | Evidence |
 | --- | --- | --- | --- |
-| terraform init / validate / plan / apply | Not run | Not run | CLI logs and exit code |
+| terraform init / validate (static CI) | Passed | Passed | [GitHub Actions](https://github.com/Max-cfn/kloud-localstack-lab/actions/runs/52875708549) at `79787a8` |
+| Terraform plan / apply (integration) | Not completed | Attempt interrupted; no successful deployment | [Evidence log](evidence.md) |
+| Manual SQS message / DynamoDB item | Passed, isolated checks | Not run | [Evidence log](evidence.md) |
+| S3 bucket listing | Resource Browser signature error; independent SDK check pending | Not run | [Evidence log](evidence.md) |
 | S3 upload and SHA-256 roundtrip | Not run | Not run | Integration report |
 | S3 notification → SQS → Lambda → DynamoDB index | Not run | Not run | Integration report and logs |
 | SQS malformed message / retry → DLQ | Planned | Planned | DLQ and worker logs |
 | IAM denial with restricted identity | Planned | Planned | Explicit API denial, not policy presence alone |
 | Terraform no-op plan | Planned | Planned | plan exit code |
-| Cleanup verification | Planned | Planned | empty resource lists for this project |
+| Cleanup verification | Manual SQS and DynamoDB resources removed; full lab pending | Failed attempt's resources removed and absence verified | [Evidence log](evidence.md) |
 
 The handler parser is unit-tested separately. A unit-test pass is not equivalent to an integration pass.
 
